@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -13,13 +13,27 @@ import { ApiErrorDto } from '../common/api-error.dto.js';
 import { CreatedDto } from '../common/created.dto.js';
 import { IdPipe } from '../common/id.pipe.js';
 import { WriteEndpoint } from '../common/write-endpoint.decorator.js';
+import { SalesQueryDto } from '../reports/dto/query.dto.js';
+import { SalesPageDto } from '../reports/dto/report.dto.js';
+import { ReportsService } from '../reports/reports.service.js';
 import { CreateSaleDto, SaleBreakdownDto } from './dto/sale.dto.js';
 import { SalesService } from './sales.service.js';
 
 @ApiTags('Продажи')
 @Controller('sales')
 export class SalesController {
-  constructor(private readonly sales: SalesService) {}
+  constructor(
+    private readonly sales: SalesService,
+    private readonly reports: ReportsService,
+  ) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Продажи с прибылью каждой и итогами по выборке' })
+  @ApiOkResponse({ type: SalesPageDto })
+  @ApiBadRequestResponse({ type: ApiErrorDto })
+  list(@Query() query: SalesQueryDto): Promise<SalesPageDto> {
+    return this.reports.sales(query);
+  }
 
   @Post()
   @WriteEndpoint()

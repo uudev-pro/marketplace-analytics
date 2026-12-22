@@ -1,6 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
 import { Type } from 'class-transformer';
-import { IsInt, Max, Min, ValidateBy } from 'class-validator';
+import { IsInt, Max, Min, ValidateBy, type ValidationArguments } from 'class-validator';
 import { isCalendarDate, todayInMoscow } from './dates.js';
 
 /** 10 000 000 ₽. Together with MAX_QTY keeps every total far below Number.MAX_SAFE_INTEGER. */
@@ -24,6 +24,19 @@ export function IsNotFutureDate(): PropertyDecorator {
     validator: {
       validate: (value: unknown) => typeof value === 'string' && value <= todayInMoscow(),
       defaultMessage: () => 'Дата не может быть в будущем',
+    },
+  });
+}
+
+export function IsNotBefore(otherField: string, message: string): PropertyDecorator {
+  return ValidateBy({
+    name: 'isNotBefore',
+    validator: {
+      validate: (value: unknown, args?: ValidationArguments) => {
+        const other = (args?.object as Record<string, unknown> | undefined)?.[otherField];
+        return typeof other !== 'string' || typeof value !== 'string' || value >= other;
+      },
+      defaultMessage: () => message,
     },
   });
 }
