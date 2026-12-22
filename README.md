@@ -89,6 +89,10 @@ pnpm --filter @analytics/web exec playwright install chromium
 pnpm test:e2e
 ```
 
+## Сервер
+
+На сервере приложение стоит за общим Nginx, порты наружу не публикует. Для этого есть [compose.prod.yaml](compose.prod.yaml) и [конфиг Nginx](deploy/expim.uktam-usmanov.com.conf). Пароль базы задаётся в `.env`, без него контейнеры не запустятся.
+
 ## Документы
 
 - [Архитектура](docs/architecture.md): модули, база, расчёт, как подключить площадку или модуль.

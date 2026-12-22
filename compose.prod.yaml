@@ -1,0 +1,33 @@
+# Server setup: images are built elsewhere, HTTPS is handled by an Nginx container that is
+# already running on the server. Usage:
+#   docker compose -f compose.yaml -f compose.prod.yaml up --detach --wait
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    mem_limit: 256m
+
+  api:
+    image: marketplace-analytics-api
+    pull_policy: never
+    mem_limit: 384m
+
+  # Compose turns a service name into a DNS name in every network of the service. The name
+  # "web" may already belong to another site in the Nginx network, so the service is renamed.
+  web:
+    profiles: [never]
+
+  expim:
+    extends:
+      file: compose.yaml
+      service: web
+    image: marketplace-analytics-web
+    pull_policy: never
+    ports: !reset []
+    networks: !override [internal, proxy]
+    mem_limit: 256m
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-uktam_app}
