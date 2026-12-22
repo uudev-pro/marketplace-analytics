@@ -4,7 +4,7 @@ import type { FormError } from '@nuxt/ui';
 const isOpen = defineModel<boolean>('open', { required: true });
 
 const { productItems } = useDirectory();
-const { saving, create } = useCreateOperation('/api/receipts');
+const { pending, send } = useApiMutation();
 const toast = useToast();
 
 interface ReceiptFields {
@@ -42,7 +42,7 @@ function validate(): FormError[] {
 
 async function submit() {
   formError.value = null;
-  const error = await create({
+  const { error } = await send('/api/receipts', {
     receivedOn: state.receivedOn,
     productId: state.productId,
     qty: Number(state.qty),
@@ -91,7 +91,7 @@ async function submit() {
       </UForm>
     </template>
     <template #footer>
-      <UButton type="submit" form="receipt-form" :loading="saving">Добавить поступление</UButton>
+      <UButton type="submit" form="receipt-form" :loading="pending">Добавить поступление</UButton>
       <UButton color="neutral" variant="ghost" @click="isOpen = false">Отмена</UButton>
     </template>
   </UModal>

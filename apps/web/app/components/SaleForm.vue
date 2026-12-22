@@ -4,7 +4,7 @@ import type { FormError } from '@nuxt/ui';
 const isOpen = defineModel<boolean>('open', { required: true });
 
 const { productItems, marketplaceItems } = useDirectory();
-const { saving, create } = useCreateOperation('/api/sales');
+const { pending, send } = useApiMutation();
 const toast = useToast();
 
 interface SaleFields {
@@ -54,7 +54,7 @@ function validate(): FormError[] {
 
 async function submit() {
   formError.value = null;
-  const error = await create({
+  const { error } = await send('/api/sales', {
     soldOn: state.soldOn,
     marketplace: state.marketplace,
     productId: state.productId,
@@ -120,7 +120,7 @@ async function submit() {
       </UForm>
     </template>
     <template #footer>
-      <UButton type="submit" form="sale-form" :loading="saving">Добавить продажу</UButton>
+      <UButton type="submit" form="sale-form" :loading="pending">Добавить продажу</UButton>
       <UButton color="neutral" variant="ghost" @click="isOpen = false">Отмена</UButton>
     </template>
   </UModal>

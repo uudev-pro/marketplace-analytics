@@ -110,6 +110,21 @@ export interface SaleBreakdown extends Totals {
   expenseLines: { type: ExpenseType; amount: number }[];
 }
 
+export type SyncScenario = 'initial' | 'corrected';
+
+export interface SyncRun {
+  id: number;
+  marketplace: Marketplace;
+  startedAt: string;
+  finishedAt: string | null;
+  status: 'running' | 'success' | 'failed';
+  received: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  error: string | null;
+}
+
 export interface ApiError {
   code: string;
   message: string;
