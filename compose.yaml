@@ -1,0 +1,67 @@
+name: marketplace-analytics
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: analytics
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-analytics}
+      POSTGRES_DB: analytics
+    volumes:
+      - db-data:/var/lib/postgresql
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analytics -d analytics"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://analytics:${POSTGRES_PASSWORD:-analytics}@db:5432/analytics
+      PORT: "3001"
+      WRITE_LIMIT_PER_MINUTE: ${WRITE_LIMIT_PER_MINUTE:-30}
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    environment:
+      NUXT_API_URL: http://api:3001
+    # Only the machine itself can reach the port; on a server Nginx stands in front of it.
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    networks: [internal, public]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+networks:
+  # The database and the API have no way in or out except through the web container.
+  internal:
+    internal: true
+  public:
+
+volumes:
+  db-data:

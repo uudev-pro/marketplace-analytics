@@ -1,0 +1,17 @@
+.git
+.github
+.claude
+**/node_modules
+**/dist
+**/.nuxt
+**/.output
+**/coverage
+**/test-results
+**/playwright-report
+apps/api/src/generated
+.env
+.env.*
+CLAUDE.md
+TZ*.md
+docs
+README.md
