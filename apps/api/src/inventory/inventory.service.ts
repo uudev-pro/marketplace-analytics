@@ -109,6 +109,11 @@ export class InventoryService {
     return findNewShortages(before, shortages);
   }
 
+  /** The caller must remove sales first, they hold on to the lots. */
+  async clear(tx: Tx): Promise<void> {
+    await tx.receipt.deleteMany();
+  }
+
   async lotsOfSale(saleId: number): Promise<SaleLot[]> {
     const allocations = await this.prisma.saleAllocation.findMany({
       where: { saleId },

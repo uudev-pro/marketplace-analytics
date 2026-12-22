@@ -1,0 +1,34 @@
+[
+  {
+    "reportId": 30000001,
+    "rrdId": 40000001,
+    "currency": "RUB",
+    "nmId": 700000001,
+    "docTypeName": "Продажа",
+    "sellerOperName": "Продажа",
+    "quantity": 1,
+    "retailPriceWithDisc": "1500",
+    "forPay": "1350",
+    "deliveryAmount": 0,
+    "deliveryService": "0",
+    "orderDt": "2026-12-05T00:00:00Z",
+    "saleDt": "2026-12-06T00:00:00Z",
+    "srid": "wb-demo-order-0001"
+  },
+  {
+    "reportId": 30000001,
+    "rrdId": 40000002,
+    "currency": "RUB",
+    "nmId": 700000001,
+    "docTypeName": "Продажа",
+    "sellerOperName": "Логистика",
+    "quantity": 0,
+    "retailPriceWithDisc": "0",
+    "forPay": "0",
+    "deliveryAmount": 1,
+    "deliveryService": "50",
+    "orderDt": "2026-12-05T00:00:00Z",
+    "saleDt": "2026-12-06T00:00:00Z",
+    "srid": "wb-demo-order-0001"
+  }
+]

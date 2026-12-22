@@ -4,11 +4,20 @@ import { CatalogService } from '../catalog/catalog.service.js';
 import { ApiException } from '../common/api-exception.js';
 import { formatRuDate, fromIsoDate, toIsoDate } from '../common/dates.js';
 import { toSafeNumber } from '../common/money.js';
-import { FinanceService } from '../finance/finance.service.js';
+import { FinanceService, type SaleExpenses } from '../finance/finance.service.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { lockProducts } from '../prisma/locks.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type { CreateSaleDto, SaleBreakdownDto } from './dto/sale.dto.js';
+
+export interface ImportedSale {
+  externalId: string;
+  productId: number;
+  soldOn: string;
+  qty: number;
+  unitPrice: number;
+  expenses: SaleExpenses;
+}
 
 @Injectable()
 export class SalesService {
@@ -46,6 +55,36 @@ export class SalesService {
       if (shortages.length > 0) throw this.insufficientStock(id, dto, shortages);
       return { id };
     });
+  }
+
+  /**
+   * Creates or updates sales by their marketplace id. The goods were really sold, so a sale without
+   * enough stock is kept with its uncovered quantity instead of being rejected.
+   */
+  async importSales(tx: Tx, marketplaceId: number, sales: ImportedSale[]): Promise<void> {
+    if (sales.length === 0) return;
+    const known = await tx.sale.findMany({
+      where: { marketplaceId, externalId: { in: sales.map((sale) => sale.externalId) } },
+      select: { productId: true },
+    });
+    const productIds = new Set([...known, ...sales].map((sale) => sale.productId));
+    await lockProducts(tx, productIds);
+
+    for (const { externalId, soldOn, unitPrice, expenses, ...sale } of sales) {
+      const data = { ...sale, soldOn: fromIsoDate(soldOn), unitPrice: BigInt(unitPrice) };
+      const { id } = await tx.sale.upsert({
+        where: { marketplaceId_externalId: { marketplaceId, externalId } },
+        create: { ...data, marketplaceId, externalId, source: 'import' },
+        update: data,
+      });
+      await this.finance.replaceSaleExpenses(tx, id, expenses);
+    }
+    for (const productId of productIds) await this.inventory.recalculate(tx, productId);
+  }
+
+  async clear(tx: Tx): Promise<void> {
+    await tx.return.deleteMany();
+    await tx.sale.deleteMany();
   }
 
   async breakdown(id: number): Promise<SaleBreakdownDto> {

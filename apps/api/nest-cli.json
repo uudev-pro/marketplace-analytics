@@ -5,7 +5,7 @@
   "compilerOptions": {
     "tsConfigPath": "tsconfig.build.json",
     "deleteOutDir": true,
-    "assets": ["reports/sql/*.sql"],
+    "assets": ["reports/sql/*.sql", "integrations/*/fixtures/*.json"],
     "watchAssets": true
   }
 }

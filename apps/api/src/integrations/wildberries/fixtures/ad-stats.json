@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "advertId": 20000002,
+      "nmId": 700000001,
+      "date": "2026-12-06",
+      "placement": "search",
+      "conversionType": "direct",
+      "currency": "RUB",
+      "views": 820,
+      "clicks": 12,
+      "orders": 1,
+      "sum": 100
+    }
+  ]
+}

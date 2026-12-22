@@ -12,7 +12,10 @@ export interface TestApi {
   http: () => ReturnType<typeof request>;
   /** Ids by sku. */
   productId: (sku: string) => Promise<number>;
+  /** The full demo data set: catalog, receipts and the sales loaded from both marketplaces. */
   resetToSeed: () => Promise<void>;
+  /** The same without sales, for tests that add their own. */
+  resetToReceipts: () => Promise<void>;
 }
 
 export async function startApi(): Promise<TestApi> {
@@ -22,14 +25,20 @@ export async function startApi(): Promise<TestApi> {
   await app.init();
   const prisma = app.get(PrismaService);
 
+  const resetToSeed = async () => {
+    await prisma.$executeRaw`TRUNCATE products, marketplaces RESTART IDENTITY CASCADE`;
+    await app.get(DemoService).seedIfEmpty();
+  };
+
   return {
     app,
     prisma,
     http: () => request(app.getHttpServer()),
     productId: async (sku) => (await prisma.product.findUniqueOrThrow({ where: { sku } })).id,
-    resetToSeed: async () => {
-      await prisma.$executeRaw`TRUNCATE products, marketplaces RESTART IDENTITY CASCADE`;
-      await app.get(DemoService).seedIfEmpty();
+    resetToSeed,
+    resetToReceipts: async () => {
+      await resetToSeed();
+      await prisma.$executeRaw`TRUNCATE sales, raw_events, sync_runs RESTART IDENTITY CASCADE`;
     },
   };
 }

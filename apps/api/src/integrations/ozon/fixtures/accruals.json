@@ -1,0 +1,53 @@
+{
+  "accruals": [
+    {
+      "accrual_id": 51000000001,
+      "accrued_category": "POSTING",
+      "date": "2026-12-05",
+      "unit_number": "10000001-0001-1",
+      "posting": {
+        "delivery_schema": "FBO",
+        "products": [
+          {
+            "sku": 900000001,
+            "quantity": 2,
+            "commission": {
+              "seller_price": { "amount": "1500.00", "currency": "RUB" },
+              "sale_amount": { "amount": "3000.00", "currency": "RUB" },
+              "sale_commission": { "amount": "-300.00", "currency": "RUB" }
+            },
+            "delivery": {
+              "total_accrued": { "amount": "-100.00", "currency": "RUB" }
+            }
+          }
+        ]
+      },
+      "total_amount": { "amount": "2600.00", "currency": "RUB" }
+    },
+    {
+      "accrual_id": 51000000002,
+      "accrued_category": "POSTING",
+      "date": "2026-12-07",
+      "unit_number": "10000002-0001-1",
+      "posting": {
+        "delivery_schema": "FBO",
+        "products": [
+          {
+            "sku": 900000002,
+            "quantity": 2,
+            "commission": {
+              "seller_price": { "amount": "1200.00", "currency": "RUB" },
+              "sale_amount": { "amount": "2400.00", "currency": "RUB" },
+              "sale_commission": { "amount": "-240.00", "currency": "RUB" }
+            },
+            "delivery": {
+              "total_accrued": { "amount": "-120.00", "currency": "RUB" }
+            }
+          }
+        ]
+      },
+      "total_amount": { "amount": "2040.00", "currency": "RUB" }
+    }
+  ],
+  "last_id": ""
+}

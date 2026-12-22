@@ -44,8 +44,8 @@ export class CatalogService {
     return product;
   }
 
-  async getMarketplace(code: string): Promise<Marketplace> {
-    const marketplace = await this.prisma.marketplace.findUnique({ where: { code } });
+  async getMarketplace(code: string, tx: Tx = this.prisma): Promise<Marketplace> {
+    const marketplace = await tx.marketplace.findUnique({ where: { code } });
     if (!marketplace) {
       throw ApiException.unprocessable(
         'UNKNOWN_MARKETPLACE',
@@ -68,13 +68,21 @@ export class CatalogService {
     return new Map(listings.map((listing) => [listing.externalId, listing.productId]));
   }
 
-  async seed(tx: Tx, { marketplaces, products }: CatalogSeed): Promise<Map<string, number>> {
+  async isEmpty(tx: Tx): Promise<boolean> {
+    return (await tx.product.count()) === 0;
+  }
+
+  async productIdsBySku(tx: Tx): Promise<Map<string, number>> {
+    const products = await tx.product.findMany({ select: { id: true, sku: true } });
+    return new Map(products.map((product) => [product.sku, product.id]));
+  }
+
+  async seed(tx: Tx, { marketplaces, products }: CatalogSeed): Promise<void> {
     const rows = await tx.marketplace.createManyAndReturn({ data: marketplaces });
     const marketplaceIds = new Map(rows.map((row) => [row.code, row.id]));
 
-    const productIds = new Map<string, number>();
     for (const { sku, name, listings } of products) {
-      const product = await tx.product.create({
+      await tx.product.create({
         data: {
           sku,
           name,
@@ -87,8 +95,6 @@ export class CatalogService {
           },
         },
       });
-      productIds.set(sku, product.id);
     }
-    return productIds;
   }
 }

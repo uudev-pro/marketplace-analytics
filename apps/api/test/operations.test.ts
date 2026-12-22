@@ -16,7 +16,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await api.resetToSeed();
+  await api.resetToReceipts();
   productA = await api.productId('A');
 });
 

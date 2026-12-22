@@ -31,24 +31,6 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await api.resetToSeed();
-  const [a, b] = await Promise.all([api.productId('A'), api.productId('B')]);
-  const sales = [
-    ['2026-12-05', 'ozon', a, 2, 1500, 300, 100, 150],
-    ['2026-12-06', 'wb', a, 1, 1500, 150, 50, 100],
-    ['2026-12-07', 'ozon', b, 2, 1200, 240, 120, 80],
-  ] as const;
-  for (const [soldOn, marketplace, productId, qty, price, commission, logistics, ads] of sales) {
-    await post('sales', {
-      soldOn,
-      marketplace,
-      productId,
-      qty,
-      unitPrice: rub(price),
-      commission: rub(commission),
-      logistics: rub(logistics),
-      ads: rub(ads),
-    });
-  }
 });
 
 describe('whole period', () => {

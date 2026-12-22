@@ -5,6 +5,7 @@ import { CatalogModule } from './catalog/catalog.module.js';
 import { type AppConfig, validateConfig } from './common/config.js';
 import { DemoModule } from './demo/demo.module.js';
 import { HealthController } from './health.controller.js';
+import { IntegrationsModule } from './integrations/integrations.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ReportsModule } from './reports/reports.module.js';
@@ -23,6 +24,7 @@ import { SalesModule } from './sales/sales.module.js';
     CatalogModule,
     InventoryModule,
     SalesModule,
+    IntegrationsModule,
     ReportsModule,
     DemoModule,
   ],
