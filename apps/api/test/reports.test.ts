@@ -217,7 +217,13 @@ describe('sales list', () => {
       ads: rub(150),
       expenses: rub(550),
     });
-    expect(page.totals).toMatchObject({ count: 3, profit: rub(1610) });
+    expect(page.totals).toMatchObject({
+      count: 3,
+      profit: rub(1610),
+      commission: rub(690),
+      logistics: rub(270),
+      ads: rub(330),
+    });
   });
 
   it('filters by product and marketplace', async () => {

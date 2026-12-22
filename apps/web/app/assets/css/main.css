@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: 'Golos Text', ui-sans-serif, system-ui, sans-serif;
+
+  --color-pine-50: #eef8f2;
+  --color-pine-100: #d6eedf;
+  --color-pine-200: #aeddc1;
+  --color-pine-300: #7cc69c;
+  --color-pine-400: #45a874;
+  --color-pine-500: #1c8f5a;
+  --color-pine-600: #0b7a4b;
+  --color-pine-700: #0a613d;
+  --color-pine-800: #0b4d32;
+  --color-pine-900: #0a3f2a;
+  --color-pine-950: #042418;
+}
+
+@theme inline {
+  --color-cogs: var(--figure-cogs);
+  --color-spend: var(--figure-spend);
+  --color-profit: var(--figure-profit);
+  --color-ozon: var(--figure-ozon);
+  --color-wb: var(--figure-wb);
+  --color-stripe: var(--figure-stripe);
+}
+
+:root {
+  --ui-container: 74rem;
+  --ui-header-height: 3.5rem;
+  --ui-radius: 0.25rem;
+
+  /* Parts of revenue. The set passes the colour-blindness check on both surfaces. */
+  --figure-cogs: #5566c4;
+  --figure-spend: #c77a12;
+  --figure-profit: #0b7a4b;
+
+  --figure-ozon: #0b5cff;
+  --figure-wb: #b0159b;
+
+  /* Alternating rows of old accounting printouts. */
+  --figure-stripe: #f0f7f2;
+}
+
+:root,
+.light {
+  --ui-primary: var(--ui-color-primary-600);
+}
+
+.dark {
+  --ui-primary: var(--ui-color-primary-400);
+
+  --figure-cogs: #6f7fdb;
+  --figure-spend: #cc8e22;
+  --figure-profit: #17824f;
+  --figure-ozon: #6b9bff;
+  --figure-wb: #e27ad3;
+  --figure-stripe: #1d2420;
+}
+
+body {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

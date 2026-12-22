@@ -133,7 +133,18 @@ export class StockReportDto extends StockTotalDto {
   products: ProductStockDto[];
 }
 
-export class SaleRowDto extends TotalsDto {
+export class SaleTotalsDto extends TotalsDto {
+  @ApiProperty({ example: 30000 })
+  commission: number;
+
+  @ApiProperty({ example: 10000 })
+  logistics: number;
+
+  @ApiProperty({ example: 15000 })
+  ads: number;
+}
+
+export class SaleRowDto extends SaleTotalsDto {
   @ApiProperty({ example: 1 })
   id: number;
 
@@ -160,18 +171,9 @@ export class SaleRowDto extends TotalsDto {
 
   @ApiProperty({ example: 0, description: 'Больше нуля: прибыль предварительная' })
   uncoveredQty: number;
-
-  @ApiProperty({ example: 30000 })
-  commission: number;
-
-  @ApiProperty({ example: 10000 })
-  logistics: number;
-
-  @ApiProperty({ example: 15000 })
-  ads: number;
 }
 
-export class SalesTotalsDto extends TotalsDto {
+export class SalesTotalsDto extends SaleTotalsDto {
   @ApiProperty({ example: 3 })
   count: number;
 

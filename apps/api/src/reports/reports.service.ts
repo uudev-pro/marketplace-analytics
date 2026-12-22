@@ -32,7 +32,13 @@ interface StockLotRow {
   amount: number;
 }
 
-interface SaleRow extends Amounts {
+interface SaleAmounts extends Amounts {
+  commission: number;
+  logistics: number;
+  ads: number;
+}
+
+interface SaleRow extends SaleAmounts {
   id: number;
   soldOn: string;
   marketplaceCode: string;
@@ -44,9 +50,6 @@ interface SaleRow extends Amounts {
   externalId: string | null;
   unitPrice: number;
   uncoveredQty: number;
-  commission: number;
-  logistics: number;
-  ads: number;
 }
 
 /** PostgreSQL accepts infinite dates, so an open period needs no separate query. */
@@ -56,6 +59,10 @@ function bounds({ from, to }: PeriodQueryDto): [string, string] {
 
 function totals({ revenue, cogs, expenses }: Amounts) {
   return calculateTotals(revenue, cogs, expenses);
+}
+
+function saleTotals(row: SaleAmounts) {
+  return { ...totals(row), commission: row.commission, logistics: row.logistics, ads: row.ads };
 }
 
 function sumStock(lots: { qty: number; amount: number }[]) {
@@ -156,7 +163,11 @@ export class ReportsService {
 
     return this.sql.snapshot(async (run) => {
       const rows = await run<SaleRow>('sales', ...filter, pageSize, (page - 1) * pageSize);
-      const row = await this.single<Amounts & { count: number }>(run, 'sales-totals', ...filter);
+      const row = await this.single<SaleAmounts & { count: number }>(
+        run,
+        'sales-totals',
+        ...filter,
+      );
       return {
         items: rows.map((sale) => ({
           id: sale.id,
@@ -168,14 +179,11 @@ export class ReportsService {
           qty: sale.qty,
           unitPrice: sale.unitPrice,
           uncoveredQty: sale.uncoveredQty,
-          commission: sale.commission,
-          logistics: sale.logistics,
-          ads: sale.ads,
-          ...totals(sale),
+          ...saleTotals(sale),
         })),
         page,
         pageSize,
-        totals: { count: row.count, qty: row.qty, ...totals(row) },
+        totals: { count: row.count, qty: row.qty, ...saleTotals(row) },
       };
     });
   }
