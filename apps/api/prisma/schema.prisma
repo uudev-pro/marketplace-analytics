@@ -1,0 +1,179 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SaleSource {
+  manual
+  import
+}
+
+enum ExpenseType {
+  commission
+  logistics
+  ads
+}
+
+enum SyncStatus {
+  running
+  success
+  failed
+}
+
+model Product {
+  id       Int              @id @default(autoincrement())
+  sku      String           @unique
+  name     String
+  listings ProductListing[]
+  receipts Receipt[]
+  sales    Sale[]
+
+  @@map("products")
+}
+
+model Marketplace {
+  id        Int              @id @default(autoincrement())
+  code      String           @unique
+  name      String
+  listings  ProductListing[]
+  sales     Sale[]
+  rawEvents RawEvent[]
+  syncRuns  SyncRun[]
+
+  @@map("marketplaces")
+}
+
+/// Links a product to its identifier on a marketplace.
+model ProductListing {
+  id            Int         @id @default(autoincrement())
+  productId     Int         @map("product_id")
+  marketplaceId Int         @map("marketplace_id")
+  externalId    String      @map("external_id")
+  product       Product     @relation(fields: [productId], references: [id])
+  marketplace   Marketplace @relation(fields: [marketplaceId], references: [id])
+
+  @@unique([marketplaceId, externalId])
+  @@index([productId])
+  @@map("product_listings")
+}
+
+/// A purchased lot. Money columns are kopecks; bigint keeps qty * price from overflowing int4 in SQL.
+model Receipt {
+  id          Int              @id @default(autoincrement())
+  productId   Int              @map("product_id")
+  receivedOn  DateTime         @map("received_on") @db.Date
+  qty         Int
+  unitCost    BigInt           @map("unit_cost")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  product     Product          @relation(fields: [productId], references: [id])
+  allocations SaleAllocation[]
+
+  @@index([productId, receivedOn])
+  @@map("receipts")
+}
+
+model Sale {
+  id            Int              @id @default(autoincrement())
+  productId     Int              @map("product_id")
+  marketplaceId Int              @map("marketplace_id")
+  soldOn        DateTime         @map("sold_on") @db.Date
+  qty           Int
+  unitPrice     BigInt           @map("unit_price")
+  source        SaleSource
+  externalId    String?          @map("external_id")
+  /// Units sold without a matching receipt. Above zero means the profit is provisional.
+  uncoveredQty  Int              @default(0) @map("uncovered_qty")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  product       Product          @relation(fields: [productId], references: [id])
+  marketplace   Marketplace      @relation(fields: [marketplaceId], references: [id])
+  expenses      SaleExpense[]
+  allocations   SaleAllocation[]
+  returns       Return[]
+
+  @@unique([marketplaceId, externalId])
+  @@index([soldOn])
+  @@index([productId, soldOn])
+  @@map("sales")
+}
+
+/// Amounts are for the whole sale, not per unit.
+model SaleExpense {
+  id     Int         @id @default(autoincrement())
+  saleId Int         @map("sale_id")
+  type   ExpenseType
+  amount BigInt
+  sale   Sale        @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@unique([saleId, type])
+  @@map("sale_expenses")
+}
+
+/// Which lot each sold unit came from. Rebuilt whenever the product history changes.
+model SaleAllocation {
+  id        Int     @id @default(autoincrement())
+  saleId    Int     @map("sale_id")
+  receiptId Int     @map("receipt_id")
+  qty       Int
+  unitCost  BigInt  @map("unit_cost")
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  receipt   Receipt @relation(fields: [receiptId], references: [id])
+
+  @@index([saleId])
+  @@index([receiptId])
+  @@map("sale_allocations")
+}
+
+/// Schema only: the prototype does not include returns in calculations yet.
+model Return {
+  id         Int      @id @default(autoincrement())
+  saleId     Int      @map("sale_id")
+  returnedOn DateTime @map("returned_on") @db.Date
+  qty        Int
+  /// Whether the unit goes back to sellable stock.
+  restock    Boolean
+  externalId String?  @map("external_id")
+  sale       Sale     @relation(fields: [saleId], references: [id])
+
+  @@index([saleId])
+  @@map("returns")
+}
+
+/// Every distinct payload ever received from a marketplace, kept as the audit trail.
+model RawEvent {
+  id            Int         @id @default(autoincrement())
+  marketplaceId Int         @map("marketplace_id")
+  externalId    String      @map("external_id")
+  payload       Json
+  payloadHash   String      @map("payload_hash")
+  receivedAt    DateTime    @default(now()) @map("received_at") @db.Timestamptz(3)
+  /// The event with the latest value is the current state, so a reverted correction is noticed.
+  lastSeenAt    DateTime    @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  marketplace   Marketplace @relation(fields: [marketplaceId], references: [id])
+
+  @@unique([marketplaceId, externalId, payloadHash])
+  @@map("raw_events")
+}
+
+model SyncRun {
+  id            Int         @id @default(autoincrement())
+  marketplaceId Int         @map("marketplace_id")
+  startedAt     DateTime    @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt    DateTime?   @map("finished_at") @db.Timestamptz(3)
+  status        SyncStatus  @default(running)
+  received      Int         @default(0)
+  created       Int         @default(0)
+  updated       Int         @default(0)
+  skipped       Int         @default(0)
+  error         String?
+  marketplace   Marketplace @relation(fields: [marketplaceId], references: [id])
+
+  @@index([marketplaceId, startedAt])
+  @@map("sync_runs")
+}
