@@ -3,11 +3,15 @@ import type { Receipt } from '#shared/types/api';
 
 useHead({ title: 'Поступления' });
 
+const { period, setPeriod } = usePeriod();
 const isFormOpen = ref(false);
+
+const hasPeriod = computed(() => Boolean(period.value.from || period.value.to));
 
 const { data: receipts, error, status, refresh } = useFetch<Receipt[]>('/api/receipts', {
   key: 'receipts',
   lazy: true,
+  query: period,
 });
 </script>
 
@@ -16,6 +20,8 @@ const { data: receipts, error, status, refresh } = useFetch<Receipt[]>('/api/rec
     <PageHeading title="Поступления">
       <UButton icon="i-lucide-plus" @click="isFormOpen = true">Добавить поступление</UButton>
     </PageHeading>
+
+    <PeriodPicker />
 
     <AsyncSection
       :error="error"
@@ -28,7 +34,8 @@ const { data: receipts, error, status, refresh } = useFetch<Receipt[]>('/api/rec
         <UEmpty
           icon="i-lucide-package-plus"
           title="Поступлений нет"
-          description="Добавьте первую партию, чтобы считать себестоимость продаж."
+          :description="hasPeriod ? 'За выбранный период ничего не поступало.' : 'Добавьте первую партию, чтобы считать себестоимость продаж.'"
+          :actions="hasPeriod ? [{ label: 'Показать весь период', color: 'neutral', variant: 'subtle', onClick: () => setPeriod({}) }] : []"
         />
       </template>
 

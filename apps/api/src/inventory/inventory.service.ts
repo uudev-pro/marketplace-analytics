@@ -24,9 +24,15 @@ export class InventoryService {
     private readonly salesLedger: SalesLedgerService,
   ) {}
 
-  async listReceipts(): Promise<ReceiptDto[]> {
+  async listReceipts({ from, to }: { from?: string; to?: string } = {}): Promise<ReceiptDto[]> {
     const [receipts, allocated] = await Promise.all([
       this.prisma.receipt.findMany({
+        where: {
+          receivedOn: {
+            gte: from ? fromIsoDate(from) : undefined,
+            lte: to ? fromIsoDate(to) : undefined,
+          },
+        },
         orderBy: [{ receivedOn: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
         include: { product: true },
       }),

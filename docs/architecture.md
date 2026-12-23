@@ -17,7 +17,9 @@ flowchart LR
       sales --> catalog
       inventory --> catalog
       demo --> integrations
+      demo --> sales
       demo --> inventory
+      demo --> catalog
     end
     inventory --> core[packages/core: FIFO]
     api --> db[(PostgreSQL)]

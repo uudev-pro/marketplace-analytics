@@ -164,6 +164,23 @@ describe('receipts', () => {
       { receivedOn: '2026-12-01', remainingQty: 0, remainingAmount: 0 },
     ]);
   });
+
+  it.each([
+    ['from=2026-12-03&to=2026-12-04', ['2026-12-04', '2026-12-03']],
+    ['from=2026-12-04', ['2026-12-04']],
+    ['to=2026-12-01', ['2026-12-01']],
+    ['from=2026-12-05', []],
+  ])('filters by period, both ends included: %s', async (query, dates) => {
+    const response = await api.http().get(`/api/receipts?${query}`).expect(200);
+
+    expect(response.body).toMatchObject(dates.map((receivedOn) => ({ receivedOn })));
+  });
+
+  it('rejects a period that ends before it starts', async () => {
+    const response = await api.http().get('/api/receipts?from=2026-12-04&to=2026-12-01').expect(400);
+
+    expect(response.body).toMatchObject({ code: 'VALIDATION_ERROR', field: 'to' });
+  });
 });
 
 describe('validation', () => {

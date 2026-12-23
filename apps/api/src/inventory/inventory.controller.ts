@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -10,6 +10,7 @@ import {
 import { ApiErrorDto } from '../common/api-error.dto.js';
 import { CreatedDto } from '../common/created.dto.js';
 import { WriteEndpoint } from '../common/write-endpoint.decorator.js';
+import { PeriodQueryDto } from '../reports/dto/query.dto.js';
 import { CreateReceiptDto, ReceiptDto } from './dto/receipt.dto.js';
 import { InventoryService } from './inventory.service.js';
 
@@ -19,10 +20,11 @@ export class InventoryController {
   constructor(private readonly inventory: InventoryService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Партии с текущим остатком, новые сверху' })
+  @ApiOperation({ summary: 'Партии, поступившие за период, с текущим остатком, новые сверху' })
   @ApiOkResponse({ type: [ReceiptDto] })
-  list(): Promise<ReceiptDto[]> {
-    return this.inventory.listReceipts();
+  @ApiBadRequestResponse({ type: ApiErrorDto })
+  list(@Query() period: PeriodQueryDto): Promise<ReceiptDto[]> {
+    return this.inventory.listReceipts(period);
   }
 
   @Post()
